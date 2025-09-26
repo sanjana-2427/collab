@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Food Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f8f8f8; }
+    header { background-color: #ff6347; color: white; padding: 1rem 2rem; text-align: center; }
+    .dashboard { display: flex; flex-direction: column; padding: 2rem; max-width: 1000px; margin: auto; }
+    .stats { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+    .search-filter { display: flex; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem; }
+    .search-filter input, .search-filter select {
+      padding: 0.5rem; font-size: 1rem; flex: 1;
+    }
+    .food-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+    .food-card {
+      background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: 0.3s; cursor: pointer;
+    }
+    .food-card:hover { transform: translateY(-3px); }
+    .food-title { font-weight: bold; margin-bottom: 0.5rem; }
+    .category { font-size: 0.9rem; color: #777; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍔 Food Dashboard</h1>
+  </header>
+  <div id="root"></div>
+
+  <!-- Load React and ReactDOM from CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <!-- React App -->
+  <script type="text/babel">
+
+    const { useState } = React;
+
+    const foodItems = [
+      { id: 1, name: "Cheeseburger", category: "Fast Food" },
+      { id: 2, name: "Margherita Pizza", category: "Italian" },
+      { id: 3, name: "Sushi", category: "Japanese" },
+      { id: 4, name: "Pasta Alfredo", category: "Italian" },
+      { id: 5, name: "Tacos", category: "Mexican" },
+      { id: 6, name: "Ramen", category: "Japanese" },
+      { id: 7, name: "Burrito", category: "Mexican" },
+      { id: 8, name: "Fried Chicken", category: "Fast Food" },
+      { id: 9, name: "Salad Bowl", category: "Healthy" },
+      { id: 10, name: "Avocado Toast", category: "Healthy" },
+    ];
+
+    const categories = ["All", "Fast Food", "Italian", "Japanese", "Mexican", "Healthy"];
+
+    function FoodDashboard() {
+      const [search, setSearch] = useState("");
+      const [filter, setFilter] = useState("All");
+      const [selectedIds, setSelectedIds] = useState([]);
+
+      const filteredItems = foodItems.filter(item => {
+        const matchesCategory = filter === "All" || item.category === filter;
+        const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
+        return matchesCategory && matchesSearch;
+      });
+
+      const toggleSelect = (id) => {
+        setSelectedIds(prev =>
+          prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+        );
+      };
+
+      return (
+        <div className="dashboard">
+          <div className="stats">
+            <div>🍽️ Total Items: {filteredItems.length}</div>
+            <div>✅ Selected: {selectedIds.length}</div>
+          </div>
+
+          <div className="search-filter">
+            <input
+              type="text"
+              placeholder="Search food..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+              {categories.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="food-list">
+            {filteredItems.map(item => (
+              <div
+                key={item.id}
+                className="food-card"
+                onClick={() => toggleSelect(item.id)}
+                style={{
+                  border: selectedIds.includes(item.id) ? "2px solid #ff6347" : "none"
+                }}
+              >
+                <div className="food-title">{item.name}</div>
+                <div className="category">{item.category}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<FoodDashboard />);
+
+  </script>
+</body>
+</html>
